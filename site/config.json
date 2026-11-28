@@ -434,6 +434,62 @@
         "es": "ports/nds/README.es.md"
       },
       "firmware_title": "downloads.firmware_ds",
+      "simulator": {
+        "module": "dtmf-signer-ds.mjs",
+        "firmware": "ds",
+        "pin": "1234",
+        "networks": {
+          "mainnet": {
+            "psbt_vector": "one input with change",
+            "keys_vector": "BIP-39 test seed, BIP-84 account"
+          },
+          "testnet": {
+            "psbt_vector": "testnet account m/84'/1'/0'",
+            "keys_vector": "NDS-Signer test seed"
+          }
+        },
+        "tools": {
+          "urtones": "https://ndssigner.github.io/ur-tones/",
+          "nunchuk": "https://nunchuk.io/"
+        }
+      },
+      "bench": {
+        "modules": [
+          {
+            "id": "signer",
+            "kind": "ds",
+            "column": "signer",
+            "title": "bench.ds",
+            "capabilities": ["VERIFY-SCREEN", "IN-BUTTONS", "TONES-SW"],
+            "ports": [
+              { "id": "qr", "edge": "peer-side", "type": "light", "dir": "out", "label": "QR", "capability": "OUT-QR" },
+              { "id": "mic", "edge": "peer-side", "type": "air", "dir": "in", "label": "bench.mic", "capability": "IN-MIC" }
+            ]
+          },
+          {
+            "id": "wallet",
+            "kind": "wallet",
+            "column": "peer",
+            "title": "bench.wallet",
+            "air": true,
+            "ports": [
+              { "id": "camera", "edge": "signer-side", "type": "light", "dir": "in", "label": "bench.camera" },
+              { "id": "speaker", "edge": "signer-side", "type": "air", "dir": "out", "label": "bench.speaker" }
+            ]
+          }
+        ],
+        "modes": [
+          {
+            "id": "ds",
+            "title": "bench.wallet",
+            "modules": ["signer", "wallet"],
+            "links": [
+              { "from": "signer.qr", "to": "wallet.camera", "channel": "camera" },
+              { "from": "wallet.speaker", "to": "signer.mic", "channel": "line-in" }
+            ]
+          }
+        ]
+      },
       "gallery": [
         {
           "kind": "photo",

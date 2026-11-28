@@ -227,6 +227,29 @@ svg.cables path.busy.c-air { stroke-dasharray: 8 7; }
   font: .65rem/1 var(--sans); color: var(--muted); cursor: help; }
 .led-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #3a3f3a; border: 1px solid #555; transition: background .05s; }
 .sim-led.on .led-dot { background: #4cff6a; box-shadow: 0 0 6px #4cff6a; }
+/* The Nintendo DS: two screens, its hinge with the lights and the lid,
+   then the D-pad, power and A/B. */
+.ds-device { gap: .5rem; }
+.ds-top, .ds-bottom { width: 100%; max-width: 384px; aspect-ratio: 4 / 3; image-rendering: pixelated;
+  background: #000; border: 3px solid #222; border-radius: 4px; }
+.ds-bottom { cursor: crosshair; touch-action: none; }
+.ds-device.off .ds-top, .ds-device.off .ds-bottom { opacity: .85; }
+.ds-hinge { display: flex; align-items: center; gap: .8rem; width: 100%; max-width: 384px; margin: 0; }
+.ds-led { display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; }
+.ds-led-power.on .led-dot { background: #4cb8ff; box-shadow: 0 0 6px #4cb8ff; }
+.ds-lid { margin-left: auto; font-size: .8rem; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 1rem; padding: .15rem .6rem; cursor: pointer; }
+button.ds-lid[aria-pressed="true"] { background: var(--press); color: var(--press-fg); border-color: var(--press); }
+.ds-controls { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 384px; }
+.ds-pad, .ds-ab { display: grid; grid-template-columns: repeat(3, 2.4rem); grid-template-rows: repeat(3, 2.4rem); gap: .2rem; }
+.ds-device button[data-btn], .ds-power { font-size: .95rem; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; touch-action: none; user-select: none; }
+.ds-device button[data-btn]:active, .ds-device button[data-btn].down, button.ds-power:active {
+  background: var(--press); color: var(--press-fg); border-color: var(--press); }
+.ds-pad .pad-up { grid-column: 2; grid-row: 1; } .ds-pad .pad-left { grid-column: 1; grid-row: 2; }
+.ds-pad .pad-right { grid-column: 3; grid-row: 2; } .ds-pad .pad-down { grid-column: 2; grid-row: 3; }
+.ds-ab .ab-a { grid-column: 3; grid-row: 2; } .ds-ab .ab-b { grid-column: 2; grid-row: 3; }
+.ds-power { width: 2.4rem; height: 2.4rem; }
 
 /* The wallets (both builds): a phone's screen. */
 .wd-screen { display: flex; flex-direction: column; gap: .4rem; font-size: .85rem; }

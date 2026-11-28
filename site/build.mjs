@@ -334,6 +334,7 @@ const VOICE_SIM_KEYS = ["sim.unavailable", "wallet.out", "wallet.change", "walle
 const VOICE_CARD_AIR = { "card.seed_title": "card.seed_title_air", "card.seed_note": "card.seed_note_air",
   "card.psbt_title": "card.psbt_title_air", "card.psbt_note": "card.psbt_note_air", "card.scan_qr": "card.heard_air" };
 const BUTTONS = [["left", "◀"], ["up", "▲"], ["ok", "●"], ["down", "▼"], ["right", "▶"]];
+const DS_PAD = [["up", "▲"], ["left", "◀"], ["right", "▶"], ["down", "▼"]];
 // A telephone's keypad, with the letters multi-tap types.
 const KEYPAD = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", ""], ["#", ""]];
 // What each kind of link carries, in the legend's order: a port's type is
@@ -378,6 +379,28 @@ ${keys}
 <span class="sim-led" ${tip(tr("sim.led", module.led))} aria-label="${e("sim.led", module.led)}"><span class="led-dot" aria-hidden="true"></span>LED</span>` : ""}
 <div class="sim-buttons">
 ${buttons}
+</div>
+</div>`;
+    }
+    case "ds": {
+      // The Nintendo DS: two screens (the bottom one takes touches), the
+      // D-pad, A and B, the power button, the lid and two lights.
+      const pad = DS_PAD.map(([b, mark]) => `<button type="button" data-btn="${b}" class="pad-${b}" aria-label="${e(`sim.btn.${b}`)}">${mark}</button>`).join("\n");
+      const ab = ["b", "a"].map((b) => `<button type="button" data-btn="${b}" class="ab-${b}" aria-label="${e(`sim.btn.${b}`)}">${b.toUpperCase()}</button>`).join("\n");
+      return `<div class="sim-device ds-device" tabindex="0" aria-label="${e("ds.device")}" ${tip(tr("ds.keyboard"), false)}>
+<canvas class="ds-top" width="256" height="192" aria-hidden="true"></canvas>
+<p class="ds-hinge"><span class="ds-led ds-led-power" ${tip(tr("ds.led_power"))} aria-label="${e("ds.led_power")}"><span class="led-dot" aria-hidden="true"></span>⏻</span>
+<span class="ds-led ds-led-wifi" ${tip(tr("ds.led_wifi"))} aria-label="${e("ds.led_wifi")}"><span class="led-dot" aria-hidden="true"></span>📶</span>
+<button type="button" class="ds-lid" aria-pressed="false" ${tip(tr("ds.lid"), false)}><span aria-hidden="true">⤓</span> <span class="ds-lid-label">${e("ds.lid_close")}</span></button></p>
+<canvas class="ds-bottom" width="256" height="192" ${tip(tr("ds.touch"), false)} aria-label="${e("ds.touch")}"></canvas>
+<div class="ds-controls">
+<div class="ds-pad">
+${pad}
+</div>
+<button type="button" class="ds-power" aria-label="${e("ds.power")}" ${tip(tr("ds.power"), false)}>⏻</button>
+<div class="ds-ab">
+${ab}
+</div>
 </div>
 </div>`;
     }
@@ -524,6 +547,10 @@ function simulatorBlock(site, tr, p, root, lang) {
   const voice = simModule(p) === "dtmf-signer-voice.mjs";
   const strings = Object.fromEntries((voice ? VOICE_SIM_KEYS : SIM_KEYS).map((k) => [k, tr(k)]));
   if (voice) for (const [k, air] of Object.entries(VOICE_CARD_AIR)) strings[k] = tr(air);
+  // The DS hears the wallet through the air too, but shows a QR.
+  const ds = s.firmware === "ds";
+  if (ds) for (const k of ["card.seed_title", "card.psbt_title"]) strings[k] = tr(VOICE_CARD_AIR[k]);
+  if (ds) for (const k of ["ds.off", "ds.closed", "ds.lid_close", "ds.lid_open"]) strings[k] = tr(k);
   const links = Object.fromEntries(bench.modes.map((m) => [m.id, m.links]));
   // The voice build: the page's language pack, if there is one (English is
   // built in), and what it can say.
@@ -555,7 +582,7 @@ ${blockBody(m.kind, tr, { ...s, nets }, m)}
   const connections = bench.modes.map((m) => `<ul class="connections visually-hidden" data-modes="${m.id}"${m === first ? "" : " hidden"}>
 ${m.links.map((l) => `<li>${e(`bench.link.${m.id}.${l.channel}`)}</li>`).join("\n")}
 </ul>`).join("\n");
-  return `<div class="simulator" id="sim"${voice ? ' data-firmware="voice"' : ""}>
+  return `<div class="simulator" id="sim"${voice ? ' data-firmware="voice"' : ds ? ' data-firmware="ds"' : ""}>
 <p class="sim-mobile" hidden><span aria-hidden="true">📱</span> ${e("sim.mobile")} <button type="button" class="sim-mobile-close" aria-label="${e("sim.close")}">✕</button></p>
 <p class="sim-warning" ${tip(tr("sim.warning"))}><span aria-hidden="true">⚠</span> ${e("sim.warning_short")}</p>
 ${bench.modules.some((m) => m.kind === "wallet") ? firstHint(tr, voice) + "\n" : ""}<div class="bench" data-mode="${first.id}" data-orient="h"${bench.turn ? ` data-turn="${Number(bench.turn)}"` : ""}>

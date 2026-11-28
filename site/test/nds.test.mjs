@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildInto, brokenLinks, text, SITE } from "./helpers.mjs";
+import { SKIP_DS } from "./wasm-helpers.mjs";
 
 const files = buildInto();
 const TABS = ["", "what/", "parts/", "build/", "gallery/", "status/", "downloads/"];
@@ -18,14 +19,30 @@ test("a build whose hardware stages are all 'na' says the console is the hardwar
   assert.match(text(files, "es/nds/parts/index.html"), /Nada que montar: la consola es el hardware/);
   assert.doesNotMatch(text(files, "es/nds/parts/index.html"), /Aún no está listo/);
 });
-test("its build tab has no empty layout section, and its simulator tab is not 'coming soon'", () => {
+test("its build tab has no empty layout section", () => {
   for (const lang of ["en", "es"]) {
     const build = text(files, `${lang}/nds/build/index.html`);
     assert.doesNotMatch(build, /id="layout"/, lang);
     assert.doesNotMatch(build, /not-yet/, lang);
-    assert.doesNotMatch(text(files, `${lang}/nds/index.html`), /Coming soon|Próximamente/, lang);
   }
-  assert.match(text(files, "en/nds/index.html"), /runs on a console/);
+});
+test("its 'Try it' tab is the DS simulator: two screens, the DS's buttons, power, lid and lights", { skip: SKIP_DS }, () => {
+  assert.ok(files.has("sim/dtmf-signer-ds.mjs") && files.has("sim/ds-core.mjs"));
+  for (const lang of ["en", "es"]) {
+    const html = text(files, `${lang}/nds/index.html`);
+    assert.match(html, /<div class="simulator" id="sim" data-firmware="ds">/, lang);
+    assert.match(html, /<canvas class="ds-top" width="256" height="192"/, lang);
+    assert.match(html, /<canvas class="ds-bottom" width="256" height="192"/, lang);
+    for (const b of ["up", "left", "right", "down", "a", "b"]) assert.match(html, new RegExp(`data-btn="${b}"`), `${lang} ${b}`);
+    assert.match(html, /class="ds-power"/, lang);
+    assert.match(html, /class="ds-lid" aria-pressed="false"/, lang);
+    assert.match(html, /ds-led-power/, lang);
+    assert.match(html, /ds-led-wifi/, lang);
+    assert.doesNotMatch(html, /runs on a console|en una consola|Coming soon|Próximamente/, lang);
+    assert.match(html, /data-port="signer\.mic"/, lang);
+    assert.match(html, /data-port="wallet\.speaker"/, lang);
+  }
+  assert.deepEqual(brokenLinks(files), []);
 });
 test("a build with parts still says 'not yet' where it has none (Cable and QR keeps its parts list)", () => {
   assert.match(text(files, "en/cable-qr/parts/index.html"), /<table class="bom">/);

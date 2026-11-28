@@ -4,6 +4,7 @@
 // wallet), draws the bench's links and lights the ones that are active. Everything it needs comes from #sim-data (JSON written by
 // the site's build) and the page's markup.
 import { Simulator, RATE } from "./core.mjs";
+import { DsSimulator, KEY } from "./ds-core.mjs";
 import { SimWallet } from "./sim-wallet.mjs";
 import { CardView } from "./wallet-card.mjs";
 import { orientationFor, linkPath } from "./bench.mjs";
@@ -15,12 +16,28 @@ const MIC_BACKLOG = RATE * 2;   // the line never lags the microphone by more th
 
 const BTN = { left: 1, up: 2, ok: 3, down: 4, right: 5 };
 const KEYS = { ArrowLeft: 1, ArrowUp: 2, Enter: 3, ArrowDown: 4, ArrowRight: 5 };
+// The Nintendo DS's: its key bits (the firmware maps them, ports/nds).
+const DS_BTN = { left: KEY.LEFT, up: KEY.UP, down: KEY.DOWN, right: KEY.RIGHT, a: KEY.A, b: KEY.B };
+const DS_KEYS = { ArrowLeft: KEY.LEFT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, ArrowRight: KEY.RIGHT,
+  Enter: KEY.A, a: KEY.A, A: KEY.A, Backspace: KEY.B, b: KEY.B, B: KEY.B };
 const ECHO_LINES = 200;
 
 // The on-screen buttons to draw down for the button class the firmware is
 // given (whoever pressed it: the mouse, the keyboard or a script).
-export function buttonsDown(cls) {
-  return Object.keys(BTN).filter((b) => BTN[b] === cls);
+export function buttonsDown(cls, map = BTN) {
+  return Object.keys(map).filter((b) => map[b] === cls);
+}
+
+// A DS screen (256 × 192, 15-bit colours with bit 15 set) into the canvas.
+export function drawDs(ctx, img, px) {
+  for (let i = 0; i < px.length; i++) {
+    const c = px[i], o = i * 4;
+    img.data[o] = (c & 31) * 255 / 31;
+    img.data[o + 1] = ((c >> 5) & 31) * 255 / 31;
+    img.data[o + 2] = ((c >> 10) & 31) * 255 / 31;
+    img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
 }
 
 // A button must never stay held when the page loses the focus...
@@ -192,11 +209,21 @@ export async function start(doc, loadModule) {
   }
   status.textContent = S["status.idle"];
 
-  const sim = new Simulator(module);
   const root = doc.getElementById("sim");
-  const canvas = root.querySelector(".sim-oled");
+  const ds = root.dataset.firmware === "ds";
+  const sim = ds ? new DsSimulator(module) : new Simulator(module);
+  const btnMap = ds ? DS_BTN : BTN, keyMap = ds ? DS_KEYS : KEYS;
+  const canvas = root.querySelector(ds ? ".ds-bottom" : ".sim-oled");
   const ctx = canvas.getContext("2d");
-  const img = ctx.createImageData(128, 64);
+  const img = ctx.createImageData(ds ? 256 : 128, ds ? 192 : 64);
+  const topCanvas = root.querySelector(".ds-top");
+  const topCtx = topCanvas?.getContext("2d"), topImg = topCtx?.createImageData(256, 192);
+  // The screens, from the firmware.
+  const redraw = () => {
+    if (!ds) { draw(ctx, img, sim.frame(), sim.contrast()); return; }
+    drawDs(ctx, img, sim.bottom());
+    drawDs(topCtx, topImg, sim.top());
+  };
   const screenText = root.querySelector(".screen-text");
   const echoPre = root.querySelector(".echo");
   const sound = root.querySelector(".wd-sound");
@@ -292,7 +319,7 @@ export async function start(doc, loadModule) {
 
   // Buttons: held while the pointer is down on them.
   for (const b of root.querySelectorAll("[data-btn]")) {
-    const cls = BTN[b.dataset.btn];
+    const cls = btnMap[b.dataset.btn];
     b.addEventListener("pointerdown", (e) => { b.setPointerCapture?.(e.pointerId); sim.press(cls); });
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => sim.release(cls));
     b.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -300,12 +327,32 @@ export async function start(doc, loadModule) {
   // Keyboard: arrows and Enter on the device, held while the key is down.
   const device = root.querySelector(".sim-device");
   device.addEventListener("keydown", (e) => {
-    if (!(e.key in KEYS)) return;
+    if (!(e.key in keyMap)) return;
     e.preventDefault();
-    if (!e.repeat) sim.press(KEYS[e.key]);
+    if (!e.repeat) sim.press(keyMap[e.key]);
   });
   // The key may come up anywhere once the focus has moved: listen on the page.
-  doc.addEventListener("keyup", (e) => { if (e.key in KEYS) sim.release(KEYS[e.key]); });
+  doc.addEventListener("keyup", (e) => { if (e.key in keyMap) sim.release(keyMap[e.key]); });
+  // The DS: a touch on the bottom screen (one per touch), the power
+  // button, the lid and its lights.
+  if (ds) {
+    canvas.addEventListener("pointerdown", (e) => {
+      const r = canvas.getBoundingClientRect();
+      if (sim.touch((e.clientX - r.left) * 256 / r.width, (e.clientY - r.top) * 192 / r.height)) e.preventDefault();
+    });
+    const lidBtn = root.querySelector(".ds-lid"), lidLabel = root.querySelector(".ds-lid-label");
+    const lights = () => {
+      root.querySelector(".ds-led-power").classList.toggle("on", sim.on);
+      lidBtn.setAttribute("aria-pressed", String(sim.lidClosed));
+      lidLabel.textContent = S[sim.lidClosed ? "ds.lid_open" : "ds.lid_close"];
+      root.querySelector(".ds-device").classList.toggle("off", !sim.on);
+      redraw();
+      lastActive = "";        // the status line says it is off, or what is active
+    };
+    root.querySelector(".ds-power").addEventListener("click", () => { sim.power(); lights(); });
+    lidBtn.addEventListener("click", () => { sim.lid(!sim.lidClosed); lights(); });
+    lights();
+  }
   releaseOnLeave(sim, device);
   releaseOnBlur(sim, doc.defaultView);
 
@@ -392,7 +439,7 @@ export async function start(doc, loadModule) {
     // The buttons: down while the firmware is given them.
     if (sim.cls !== lastCls) {
       lastCls = sim.cls;
-      const down = buttonsDown(lastCls);
+      const down = buttonsDown(lastCls, btnMap);
       for (const b of btnEls) b.classList.toggle("down", down.includes(b.dataset.btn));
     }
     // The board's LED: a flash per tone heard, as on the Pico.
@@ -414,13 +461,13 @@ export async function start(doc, loadModule) {
         for (const port of p.ports) port.classList.toggle("busy", on);
       }
       for (const port of root.querySelectorAll('[data-port$=".qr"]')) port.classList.toggle("emit", active.has("qr"));
-      for (const port of root.querySelectorAll('[data-port="signer.in"]')) port.classList.toggle("listening", active.has("listening"));
+      for (const port of root.querySelectorAll('[data-port="signer.in"], [data-port="signer.mic"]')) port.classList.toggle("listening", active.has("listening"));
       root.querySelector(".yw-mic")?.classList.toggle("capturing", active.has("mic"));
-      const st = S[statusKey(active)];
+      const st = ds && !sim.on ? S[sim.lidClosed ? "ds.closed" : "ds.off"] : S[statusKey(active)];
       if (st !== lastStatus) { status.textContent = st; lastStatus = st; }
     }
     if (dirty) {
-      draw(ctx, img, sim.frame(), sim.contrast());
+      redraw();
       screenText.textContent = sim.lines().join("\n").replace(/\s+$/gm, "");
     }
     // The wallet's card: what is being sent, from the first tone (the signer
@@ -432,11 +479,11 @@ export async function start(doc, loadModule) {
     showCard("yours", micSwitch.on ? { kind: "listening" } : null);
     requestAnimationFrame(frame);
   }
-  draw(ctx, img, sim.frame(), sim.contrast());
+  redraw();
   drawLinks();
   requestAnimationFrame(frame);
 }
 
 // The PEX's page runs voice-ui.mjs instead (it borrows from here).
 if (typeof document !== "undefined" && document.getElementById("sim-data") && document.getElementById("sim")?.dataset.firmware !== "voice")
-  start(document, () => import("./dtmf-signer.mjs").then((f) => f.default()));
+  start(document, () => import(document.getElementById("sim").dataset.firmware === "ds" ? "./dtmf-signer-ds.mjs" : "./dtmf-signer.mjs").then((f) => f.default()));
