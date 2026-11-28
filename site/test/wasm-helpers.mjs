@@ -8,6 +8,16 @@ export const HAVE_MODULE = existsSync(MODULE);
 export const REQUIRED = process.env.SIM_REQUIRED === "1";
 export const SKIP = HAVE_MODULE || REQUIRED ? false : "build/wasm/dtmf-signer.mjs missing: run tools/build-wasm.sh";
 
+// The DS's (ports/wasm/ds.c).
+export const DS_MODULE = fileURLToPath(new URL("../../build/wasm/dtmf-signer-ds.mjs", import.meta.url));
+export const HAVE_DS = existsSync(DS_MODULE);
+export const SKIP_DS = HAVE_DS || REQUIRED ? false : "build/wasm/dtmf-signer-ds.mjs missing: run tools/build-wasm.sh";
+
+export async function loadDs() {
+  const factory = (await import(pathToFileURL(DS_MODULE).href)).default;
+  return factory();
+}
+
 export async function load() {
   const factory = (await import(pathToFileURL(MODULE).href)).default;
   return factory();
