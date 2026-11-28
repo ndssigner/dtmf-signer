@@ -80,9 +80,14 @@ test("keys, touch and audio while off do nothing", { skip: SKIP_DS }, async () =
   assert.equal(s.qrKind(), "none");
 });
 
-test("B held 3 seconds wipes and turns it off", { skip: SKIP_DS }, async () => {
+test("B held 3 seconds wipes and turns it off, and says so to the page", { skip: SKIP_DS }, async () => {
   const s = await toFingerprint();
+  const seen = [];
+  s.onPower = (on) => seen.push(on);
   s.press(KEY.B);
   run(s, 3500);
   assert.equal(s.on, false);
+  assert.deepEqual(seen, [false]);
+  s.power();
+  assert.deepEqual(seen, [false, true]);
 });

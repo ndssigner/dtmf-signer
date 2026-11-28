@@ -349,7 +349,9 @@ export async function start(doc, loadModule) {
       redraw();
       lastActive = "";        // the status line says it is off, or what is active
     };
-    root.querySelector(".ds-power").addEventListener("click", () => { sim.power(); lights(); });
+    // On and off, also when a wipe (B held) turns it off.
+    sim.onPower = lights;
+    root.querySelector(".ds-power").addEventListener("click", () => sim.power());
     lidBtn.addEventListener("click", () => { sim.lid(!sim.lidClosed); lights(); });
     lights();
   }

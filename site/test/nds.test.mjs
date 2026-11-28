@@ -41,6 +41,10 @@ test("its 'Try it' tab is the DS simulator: two screens, the DS's buttons, power
     assert.doesNotMatch(html, /runs on a console|en una consola|Coming soon|Próximamente/, lang);
     assert.match(html, /data-port="signer\.mic"/, lang);
     assert.match(html, /data-port="wallet\.speaker"/, lang);
+    // The wallet with a camera (Scan) and the speakers' switch, as Cable and
+    // QR's, not the PEX's handset wallet: ui.mjs needs both.
+    assert.match(html, /class="[^"]*wd-scan/, lang);
+    assert.match(html, /class="[^"]*wd-sound/, lang);
   }
   assert.deepEqual(brokenLinks(files), []);
 });

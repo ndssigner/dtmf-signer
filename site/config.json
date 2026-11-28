@@ -471,7 +471,6 @@
             "kind": "wallet",
             "column": "peer",
             "title": "bench.wallet",
-            "air": true,
             "ports": [
               { "id": "camera", "edge": "signer-side", "type": "light", "dir": "in", "label": "bench.camera" },
               { "id": "speaker", "edge": "signer-side", "type": "air", "dir": "out", "label": "bench.speaker" }

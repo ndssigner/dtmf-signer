@@ -17,16 +17,18 @@ export class DsSimulator extends Simulator {
     this.isOn = true;
     this.closed = false;
     this.black = new Uint16Array(W * H).fill(BLACK);
+    this.onPower = null;      // the page's: called with on/off when it changes
   }
 
   get on() { return this.isOn; }
   get lidClosed() { return this.closed; }
 
   // Off: a fresh start of the firmware is the wipe; nothing more reaches it.
-  off() { this.reset(); this.isOn = false; }
+  off() { this.reset(); this.set(false); }
+  set(on) { const was = this.isOn; this.isOn = on; if (was !== on) this.onPower?.(on); }
   power() {
     if (this.isOn) this.off();
-    else if (!this.closed) { this.reset(); this.isOn = true; }
+    else if (!this.closed) { this.reset(); this.set(true); }
   }
   lid(closed) {
     this.closed = closed;
