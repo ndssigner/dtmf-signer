@@ -15,13 +15,16 @@ const MIN_PRESS_MS = 60;
 const MIN_GAP_MS = 48;
 
 export class Simulator {
-  constructor(module) {
+  // prefix: the module's exports, "dsw" (ports/wasm/main.c) or "dsd" (the
+  // DS's, ports/wasm/ds.c, through ds-core.mjs).
+  constructor(module, prefix = "dsw") {
     this.m = module;
+    this.fn = (name) => this.m[`_${prefix}_${name}`];
     this.reset();
   }
 
   reset() {
-    this.m._dsw_init();
+    this.fn("init")();
     this.queue = [];               // Int16Array chunks waiting on the line
     this.queuePos = 0;             // samples of queue[0] already played
     this.held = 0;
@@ -79,7 +82,7 @@ export class Simulator {
   // Fills the module's buffer with the next n samples of the queue, or
   // silence once it runs out.
   feed(n) {
-    const at = this.m._dsw_audio_buf() >> 1;
+    const at = this.fn("audio_buf")() >> 1;
     const buf = this.m.HEAP16.subarray(at, at + n);
     let i = 0;
     while (i < n && this.queue.length) {
@@ -91,7 +94,7 @@ export class Simulator {
       if (this.queuePos === chunk.length) { this.queue.shift(); this.queuePos = 0; }
     }
     buf.fill(0, i);
-    this.m._dsw_audio(n);
+    this.fn("audio")(n);
   }
 
   advance(ms) {
@@ -104,12 +107,12 @@ export class Simulator {
     for (let t = 0; t < total; t += STEP_MS) {
       const ms = Math.min(STEP_MS, total - t);   // the last step may be shorter
       this.feed(ms * (RATE / 1000));
-      this.m._dsw_advance(ms, this.held);
+      this.fn("advance")(ms, this.held);
       this.settle(ms);
-      while (this.m._dsw_take_echo() > 0) echo.push(this.m.UTF8ToString(this.m._dsw_echo()));
-      if (this.m._dsw_take_dirty()) dirty = true;
-      if (this.m._dsw_wants_reboot()) {
-        this.reset();
+      while (this.fn("take_echo")() > 0) echo.push(this.m.UTF8ToString(this.fn("echo")()));
+      if (this.fn("take_dirty")()) dirty = true;
+      if (this.fn("wants_reboot")()) {
+        this.rebooted();
         echo.push("reboot");
         dirty = true;
         break;
@@ -118,6 +121,9 @@ export class Simulator {
     return { dirty, echo };
   }
 
+  // After a wipe the board starts again (the Pico reboots).
+  rebooted() { this.reset(); }
+
   frame() {
     const at = this.m._dsw_draw();
     return this.m.HEAPU8.slice(at, at + 1024);
@@ -125,13 +131,13 @@ export class Simulator {
   contrast() { return this.m._dsw_contrast(); }
   lines() {
     const out = [];
-    for (let r = 0; r < this.m._dsw_rows(); r++) out.push(this.m.UTF8ToString(this.m._dsw_line(r)));
+    for (let r = 0; r < this.fn("rows")(); r++) out.push(this.m.UTF8ToString(this.fn("line")(r)));
     return out;
   }
-  keys() { return this.m._dsw_keys(); }
-  listening() { return this.m._dsw_listening() === 1; }
+  keys() { return this.fn("keys")(); }
+  listening() { return this.fn("listening")() === 1; }
   // Any QR on screen: the About page's too (the firmware's own flag covers
   // only the animated ones).
   qrShown() { return this.qrKind() !== "none"; }
-  qrKind() { return ["none", "repo", "account", "psbt"][this.m._dsw_qr_kind()] ?? "none"; }
+  qrKind() { return ["none", "repo", "account", "psbt"][this.fn("qr_kind")()] ?? "none"; }
 }
