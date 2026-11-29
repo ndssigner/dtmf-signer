@@ -39,3 +39,13 @@ packs before `dvw_init`; English is built in). `dvw_take_echo` and
 `dvw_echo`, `dvw_keys` and `dvw_version` are as above. `dvw_speex_selftest`
 is for the tests only: it decodes `vectors/speex-v0.json` and returns 1 when
 the PCM is the host's. Its memory is fixed at 8 MB. See `voice.c`.
+
+## The DS module
+
+`tools/build-wasm.sh` also builds `build/wasm/dtmf-signer-ds.mjs`: the
+Nintendo DS build in air mode, with `ports/nds/nds_view.c` doing what it does
+on the console. JavaScript moves the samples (`dsd_audio_buf`, `dsd_audio`),
+the DS's key bits (`dsd_advance`, which maps them to buttons as the console
+does) and touches on the bottom screen (`dsd_touch`, in DS pixels), and reads
+back both 256 × 192 screens (`dsd_take_dirty`, `dsd_bottom`, `dsd_top`).
+The other `dsd_` functions are as the `dsw_` ones above. See `ds.c`.

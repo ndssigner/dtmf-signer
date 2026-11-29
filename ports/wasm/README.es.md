@@ -42,3 +42,14 @@ copia los paquetes de idioma antes de `dvw_init`; el inglés va dentro).
 `dvw_speex_selftest` es solo para los tests: decodifica
 `vectors/speex-v0.json` y devuelve 1 si el PCM es el del host. Su memoria es
 fija, de 8 MB. Mira `voice.c`.
+
+## El módulo de la DS
+
+`tools/build-wasm.sh` también compila `build/wasm/dtmf-signer-ds.mjs`: el
+build para Nintendo DS en modo aire, con `ports/nds/nds_view.c` haciendo lo
+mismo que en la consola. JavaScript mueve las muestras (`dsd_audio_buf`,
+`dsd_audio`), los bits de las teclas de la DS (`dsd_advance`, que los
+convierte en botones como la consola) y los toques en la pantalla de abajo
+(`dsd_touch`, en píxeles de la DS), y lee las dos pantallas de 256 × 192
+(`dsd_take_dirty`, `dsd_bottom`, `dsd_top`). Las demás funciones `dsd_` son
+como las `dsw_` de arriba. Mira `ds.c`.

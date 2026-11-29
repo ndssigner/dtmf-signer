@@ -9,14 +9,15 @@ telephone tones, and never shows or stores your seed.
 [![Cable and QR on a perfboard: a Raspberry Pi Pico, a small screen asking "Flashed it yourself?" and five buttons](docs/images/perfboard.jpg)](https://odysee.com/@ndssigner:9/dtmf-signer-perfboard-v0-2-0:7)
 
 **[▶ Watch it sign a PSBT](https://odysee.com/@ndssigner:9/dtmf-signer-perfboard-v0-2-0:7)** (5 min), or try it with nothing to build: the
-[simulator](https://ndssigner.github.io/dtmf-signer/en/pex/) runs the real
-firmware in your browser, with a test wallet.
+simulators run the real firmware in your browser, with a test wallet:
+[Cable and QR](https://ndssigner.github.io/dtmf-signer/en/cable-qr/), [PEX](https://ndssigner.github.io/dtmf-signer/en/pex/) and
+[Nintendo DS](https://ndssigner.github.io/dtmf-signer/en/nds/).
 
 | Build | What you need | Parts | State |
 | :--- | :--- | :--- | :--- |
 | **Cable and QR** (the reference) | A Raspberry Pi Pico, a 1.3" OLED, five buttons, a breadboard | about US$13–45 | Works: signs PSBTs that Sparrow reads ([build](hardware/breadboard/README.md)) |
 | **Phone Exchange (PEX)** | A Pico and any second-hand tone telephone: no screen, no buttons | about US$8–35 | Works on a breadboard: reads every output aloud, signs when you hang up ([build](hardware/phone/README.md)) |
-| **Nintendo DS** (air only) | A DS or DS Lite with a slot-1 flashcart, or a DSi or 3DS: nothing to build | the console | Signs end to end on a DSi XL; other consoles still to try ([firmware](ports/nds/README.md)) |
+| **Nintendo DS** (air only) | A DS or DS Lite with a slot-1 flashcart, or a DSi or 3DS: nothing to build | the console | Signs end to end on a DSi XL; other consoles still to try ([firmware](ports/nds/README.md), [simulator](https://ndssigner.github.io/dtmf-signer/en/nds/)) |
 | **Full board** | A Pico 2, screen, buttons, microphone and piezo | | Planned |
 
 > **Working prototype, not reviewed by anyone independent. Do not use it with funds.**
@@ -290,13 +291,14 @@ to come.
 - [x] Schematics in KiCad and bills of materials for both builds
 - [ ] Step-by-step assembly guide for Cable and QR (the PEX's guide checks each step)
 - [ ] Two PCB layouts: SMD (factory-assembled) and through-hole
-- [x] The firmware in the browser: `ports/wasm`, the simulator on the [website](https://ndssigner.github.io/dtmf-signer/), with a test wallet
+- [x] The firmware in the browser: `ports/wasm`, a simulator for each build on the [website](https://ndssigner.github.io/dtmf-signer/) (Cable and QR, PEX, Nintendo DS), with a test wallet
 - [ ] Simulation of the analog stages
 - [x] Core and computer build: PSBT analysis, signing and the signing session (`ports/host`)
 - [x] Firmware for the Pico (`ports/pico`): audio, ur-tones, PSBT, signing, screens. Tested on the breadboard prototype: seed by tones with its PIN, fingerprints, the xpub as a QR read by Sparrow, two PSBTs signed byte for byte as the computer build does, a fake change rejected, and the emergency wipe. On the perfboard, v0.2.0-alpha from the seed by tones to the signed PSBT read by Sparrow
 - [x] The Phone Exchange (PEX), the voice firmware (`app/ds_voice`): in the website's simulator, and on the Pico (`DS_FIRMWARE=PEX`). Tested on a breadboard: the menus, the seed by the keypad and by the handset with its PIN, the review read aloud, the signature by a hook flash byte for byte as the computer build does, the account read by ur-tones
 - [x] The PEX's layout in DIY Layout Creator, checked by its connections, and a printable 1:1 template
 - [ ] The PEX built from that layout, and its perfboard
+- [x] The Nintendo DS build (`ports/nds`), released in v0.4.0-alpha: by air, with the touch screen for PINs and passphrases. Tested on a DSi XL, in DSi and DS mode: the seed and a PSBT by air from ur-tones, the signed PSBT read as a QR, the lid's wipe
 - [ ] Serial protocol for vintage terminals
 - [ ] Porting guide: an invitation to other platforms
 - [ ] Independent review
@@ -347,7 +349,8 @@ for the use anyone makes of this design.
   With `-DDS_FIRMWARE=PEX` it builds the Phone Exchange instead,
   `dtmf-signer-pex.uf2`. See the [Pico README](ports/pico/README.md).
 - [`ports/wasm/`](ports/wasm/README.md): the same firmware as WebAssembly,
-  the board of the website's simulator. `tools/build-wasm.sh` builds it with
+  the board of the website's simulators (Cable and QR, PEX and the Nintendo
+  DS). `tools/build-wasm.sh` builds it with
   Emscripten in Docker, pinned by digest: the same commit gives the same file.
 - [`site/`](site/TRANSLATING.md): the website, built with no dependencies
   (`node site/build.mjs`) and published on GitHub Pages; its texts are open

@@ -12,15 +12,16 @@ tu semilla.
 
 [![Cable y QR en placa perforada: una Raspberry Pi Pico, una pantalla pequeña que pregunta "Flashed it yourself?" y cinco botones](docs/images/perfboard.jpg)](https://odysee.com/@ndssigner:9/dtmf-signer-perfboard-v0-2-0:7)
 
-**[▶ Míralo firmar una PSBT](https://odysee.com/@ndssigner:9/dtmf-signer-perfboard-v0-2-0:7)** (5 min), o pruébalo sin montar nada: el
-[simulador](https://ndssigner.github.io/dtmf-signer/es/pex/) ejecuta el
-firmware real en tu navegador, con una cartera de prueba.
+**[▶ Míralo firmar una PSBT](https://odysee.com/@ndssigner:9/dtmf-signer-perfboard-v0-2-0:7)** (5 min), o pruébalo sin montar nada: los
+simuladores ejecutan el firmware real en tu navegador, con una cartera de
+prueba: [Cable y QR](https://ndssigner.github.io/dtmf-signer/es/cable-qr/), [Centralita](https://ndssigner.github.io/dtmf-signer/es/pex/) y
+[Nintendo DS](https://ndssigner.github.io/dtmf-signer/es/nds/).
 
 | Montaje | Qué necesitas | Piezas | Estado |
 | :--- | :--- | :--- | :--- |
 | **Cable y QR** (la referencia) | Una Raspberry Pi Pico, una OLED de 1,3", cinco botones, una protoboard | unos 13–45 $ | Funciona: firma PSBT que Sparrow lee ([montaje](hardware/breadboard/README.es.md)) |
 | **Centralita (PEX)** | Una Pico y cualquier teléfono de tonos de segunda mano: sin pantalla ni botones | unos 8–35 $ | Funciona en protoboard: lee cada salida en voz alta y firma cuando cuelgas ([montaje](hardware/phone/README.es.md)) |
-| **Nintendo DS** (solo por el aire) | Una DS o DS Lite con flashcart de la ranura 1, o una DSi o 3DS: nada que montar | la consola | Firma de punta a punta en una DSi XL; faltan las demás consolas ([firmware](ports/nds/README.es.md)) |
+| **Nintendo DS** (solo por el aire) | Una DS o DS Lite con flashcart de la ranura 1, o una DSi o 3DS: nada que montar | la consola | Firma de punta a punta en una DSi XL; faltan las demás consolas ([firmware](ports/nds/README.es.md), [simulador](https://ndssigner.github.io/dtmf-signer/es/nds/)) |
 | **Placa completa** | Una Pico 2, pantalla, botones, micrófono y piezo | | Prevista |
 
 > **Prototipo que funciona, sin revisión independiente. No lo uses con fondos.**
@@ -304,13 +305,14 @@ disposición y la placa perforada.
 - [x] Esquemas en KiCad y listas de materiales de los dos montajes
 - [ ] Guía de montaje paso a paso para Cable y QR (la de la Centralita comprueba cada paso)
 - [ ] Dos diseños de PCB: SMD (montada en fábrica) y de agujero pasante
-- [x] El firmware en el navegador: `ports/wasm`, el simulador de la [web](https://ndssigner.github.io/dtmf-signer/), con una wallet de prueba
+- [x] El firmware en el navegador: `ports/wasm`, un simulador para cada montaje en la [web](https://ndssigner.github.io/dtmf-signer/) (Cable y QR, Centralita, Nintendo DS), con una wallet de prueba
 - [ ] Simulación de las etapas analógicas
 - [x] Núcleo y versión para ordenador: análisis de PSBT, firma y sesión de firma (`ports/host`)
 - [x] Firmware para la Pico (`ports/pico`): audio, ur-tones, PSBT, firma, pantallas. Probado en el prototipo de protoboard: semilla por tonos con su PIN, huellas, la XPUB como QR leído por Sparrow, dos PSBT firmadas byte a byte igual que la versión para ordenador, un cambio falso rechazado y el borrado de emergencia. En la placa perforada, v0.2.0-alpha desde la semilla por tonos hasta la PSBT firmada leída por Sparrow
 - [x] La Centralita (PEX), el firmware de voz (`app/ds_voice`): en el simulador de la web, y en la Pico (`DS_FIRMWARE=PEX`). Probada en protoboard: los menús, la semilla por el teclado y por el auricular con su PIN, la revisión en voz alta, la firma por un colgado corto byte a byte como la versión de ordenador, la cuenta leída por ur-tones
 - [x] La disposición de la Centralita en DIY Layout Creator, comprobada por sus conexiones, y una plantilla imprimible 1:1
 - [ ] La Centralita montada a partir de esa disposición, y su placa perforada
+- [x] El build para Nintendo DS (`ports/nds`), publicado en v0.4.0-alpha: por el aire, con la pantalla táctil para PIN y passphrases. Probado en una DSi XL, en modo DSi y DS: la semilla y una PSBT por el aire desde ur-tones, la PSBT firmada leída como QR, el borrado al cerrar la tapa
 - [ ] Protocolo serie para terminales vintage
 - [ ] Guía de portabilidad: una invitación a otras plataformas
 - [ ] Revisión independiente
@@ -365,7 +367,8 @@ ningún otro daño, ni del uso que cada cual haga de este diseño.
   eco público y `stack-free`). Con `-DDS_FIRMWARE=PEX` compila en su lugar la
   Centralita, `dtmf-signer-pex.uf2`. Ver el [README de la Pico](ports/pico/README.es.md).
 - [`ports/wasm/`](ports/wasm/README.es.md): el mismo firmware como
-  WebAssembly, la placa del simulador de la web. `tools/build-wasm.sh` lo
+  WebAssembly, la placa de los simuladores de la web (Cable y QR, Centralita
+  y Nintendo DS). `tools/build-wasm.sh` lo
   compila con Emscripten en Docker, fijado por digest: el mismo commit da el
   mismo archivo.
 - [`site/`](site/TRANSLATING.md): la web, construida sin dependencias
