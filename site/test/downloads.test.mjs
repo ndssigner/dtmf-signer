@@ -14,7 +14,7 @@ test("downloads page in each language with the latest release's files", () => {
     assert.ok(html.includes(`href="${REL}dtmf-signer-pico.uf2"`), lang);
     assert.ok(html.includes(`href="${REL}SHA256SUMS"`), lang);
     assert.ok(html.includes(`href="${REL}dtmf-signer-pex.uf2"`), lang);
-    assert.match(html, /v0\.4\.0-alpha/, lang);
+    assert.match(html, /v0\.4\.1-alpha/, lang);
     assert.ok(html.includes('href="https://github.com/ndssigner/dtmf-signer/releases"'), lang);
   }
 });

@@ -62,7 +62,7 @@ test("the DS is on the home page with its air chip and a pictogram", () => {
 });
 test("the DS's downloads: its .nds from the release, titled for the Nintendo DS", () => {
   const REL = "https://github.com/ndssigner/dtmf-signer/releases/download/v0.4.1-alpha/";
-  for (const [lang, title] of [["en", /Firmware for the Nintendo DS, version v0\.4\.0-alpha/], ["es", /Firmware para la Nintendo DS, versión v0\.4\.0-alpha/]]) {
+  for (const [lang, title] of [["en", /Firmware for the Nintendo DS, version v0\.4\.1-alpha/], ["es", /Firmware para la Nintendo DS, versión v0\.4\.1-alpha/]]) {
     const html = text(files, `${lang}/nds/downloads/index.html`);
     assert.ok(html.includes(`href="${REL}dtmf-signer-ds.nds"`), lang);
     assert.ok(html.includes(`href="${REL}SHA256SUMS"`), lang);
