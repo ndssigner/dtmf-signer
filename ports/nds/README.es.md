@@ -58,7 +58,7 @@ compila tú la misma etiqueta y compara:
 ```bash
 git clone --recurse-submodules https://github.com/ndssigner/dtmf-signer
 cd dtmf-signer
-git checkout v0.4.0-alpha    # la versión a compilar; sáltatelo para el código más reciente
+git checkout v0.4.1-alpha    # la versión a compilar; sáltatelo para el código más reciente
 tools/build-nds.sh           # da build-nds/dtmf-signer-ds.nds y su SHA-256
 ```
 

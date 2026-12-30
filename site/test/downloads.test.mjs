@@ -6,7 +6,7 @@ import { buildInto, brokenLinks, text } from "./helpers.mjs";
 
 const files = buildInto();
 // Pinned: GitHub's /releases/latest skips pre-releases, and every release so far is one.
-const REL = "https://github.com/ndssigner/dtmf-signer/releases/download/v0.4.0-alpha/";
+const REL = "https://github.com/ndssigner/dtmf-signer/releases/download/v0.4.1-alpha/";
 
 test("downloads page in each language with the latest release's files", () => {
   for (const lang of ["en", "es"]) {

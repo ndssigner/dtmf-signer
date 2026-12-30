@@ -2,7 +2,7 @@
 
 The firmware is a prototype: do not use it with funds.
 
-## Unreleased
+## v0.4.1-alpha (2026-12-30)
 
 - Security: change at a far address index is no longer shown as change. A
   malicious wallet could send the change to the user's own key at an index
@@ -14,6 +14,12 @@ The firmware is a prototype: do not use it with funds.
   change"); the PEX says it as money sent, with its address. All builds up
   to v0.4.0-alpha are affected. It is the same class of problem as the one
   fixed in SeedSigner 0.8.8.
+
+- The website has a simulator of the Nintendo DS build: the same `core/` and
+  `app/`, in the browser.
+
+- Not tried on a device: this version was checked with the tests and the
+  builds only.
 
 ## v0.4.0-alpha (2026-11-26)
 

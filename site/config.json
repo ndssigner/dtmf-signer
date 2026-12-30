@@ -501,7 +501,7 @@
     }
   ],
   "release": {
-    "tag": "v0.4.0-alpha",
+    "tag": "v0.4.1-alpha",
     "uf2": {
       "cable-qr": "dtmf-signer-pico.uf2",
       "pex": "dtmf-signer-pex.uf2",

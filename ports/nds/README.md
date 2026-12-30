@@ -55,7 +55,7 @@ compare:
 ```bash
 git clone --recurse-submodules https://github.com/ndssigner/dtmf-signer
 cd dtmf-signer
-git checkout v0.4.0-alpha    # the release to build; skip it for the latest code
+git checkout v0.4.1-alpha    # the release to build; skip it for the latest code
 tools/build-nds.sh           # gives build-nds/dtmf-signer-ds.nds and its SHA-256
 ```
 
