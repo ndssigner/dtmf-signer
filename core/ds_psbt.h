@@ -33,13 +33,21 @@
  *    account path + /0/i or /1/i, but whose script is not exactly P2WPKH of the
  *    key we derive for that path (the declared public key is never trusted).
  *
+ * An output that is ours but whose index is more than DS_PSBT_INDEX_AHEAD past
+ * the lowest index among our inputs (0 if none is ours) is DS_OUT_FAR, never
+ * change: only our key can spend it, but no wallet would look there, so
+ * whoever made the PSBT could hold it to ransom. It is presented as an
+ * external output, with a warning. The lowest index is used because anyone
+ * can pay one of our far addresses and add that input to raise the highest.
+ *
  * An input is ours when its witness_utxo script is P2WPKH of the key derived
  * from one of its derivations with our fingerprint and the account path +
  * /0/i or /1/i (i < 2^31). Any other input is left unsigned, and the summary
  * says so. The fee is the sum of all inputs (ours and foreign) minus the sum of
  * all outputs. fee_warning is set when the fee exceeds 10 % of the amount sent
  * to external outputs, or 1 000 000 sat (only the latter when there are no
- * external outputs). */
+ * external outputs); a DS_OUT_FAR output does not count as external there, so
+ * it cannot hide a high fee. */
 #ifndef DS_PSBT_H
 #define DS_PSBT_H
 
@@ -76,6 +84,12 @@ typedef struct {
 #define DS_OUT_EXTERNAL 0
 #define DS_OUT_CHANGE 1 /* our derivation, account path + /1/i */
 #define DS_OUT_OWN 2    /* our derivation, account path + /0/i (receive) */
+#define DS_OUT_FAR 3    /* our key, but too far an index: not change (above) */
+
+/* How far past the lowest index among our inputs an output of ours may be. */
+#ifndef DS_PSBT_INDEX_AHEAD
+#define DS_PSBT_INDEX_AHEAD 10000u
+#endif
 
 typedef struct {
     uint64_t amount;
@@ -118,7 +132,8 @@ int32_t ds_psbt_analyze(const ds_source *src, const ds_wallet *w,
 
 /* The review as plain English text, one line per item, each ending in '\n':
  *   OUTPUT n: <amount> BTC to <address>   (or "to script, N bytes")
- *   with ", CHANGE" or ", OWN" appended for our outputs; then
+ *   with ", CHANGE" or ", OWN" appended for our outputs, or
+ *   ", NOT CHANGE: address index too far" for DS_OUT_FAR; then
  *   FEE: <amount> BTC
  *   WARNING: high fee                      (when fee_warning)
  *   INPUT n NOT SIGNED: not ours           (ownership checked and failed, or no

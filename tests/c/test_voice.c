@@ -1350,6 +1350,23 @@ static void looping_wallet_at(int air)
     CHECK_EQ_INT(L.v.s.w.wallet_fp, 0x73c5da0au);
 }
 
+/* Change at an index no wallet would look at is said as money sent, with
+ * its address, never as "change". */
+static void test_far_change_is_said_as_sent(void)
+{
+    to_ready(&L, 0);
+    send_psbt(&L, vector("change at the last index, and a high fee it does not hide"));
+    run_quiet(&L);
+    run_ms(&L, 1100);
+    size_t mark = L.log_len;
+    press(&L, '#');
+    run_quiet(&L);
+    CHECK_EQ_INT(L.v.item, 1);
+    CHECK(HAS(&L, "say sending", mark));
+    CHECK(HAS(&L, "say address_starts", mark));
+    CHECK(!HAS(&L, "say change", mark));
+}
+
 static void test_looping_wallet_cable_pace(void)
 {
     looping_wallet_at(0);
@@ -3855,6 +3872,7 @@ TEST_MAIN(test_one_language_no_list, test_greets_on_off_hook,
           test_wrong_network_rejected, test_account_tones_decode,
           test_looping_wallet_drives_nothing, test_hash_waits_for_the_item,
           test_warns_foreign_inputs, test_warns_input_without_witness,
+          test_far_change_is_said_as_sent,
           test_looping_wallet_cable_pace, test_looping_wallet_air_pace,
           test_typing_pace_counts, test_gate_after_reception,
           test_multitap_same_key_paces, test_wipe_needs_hook,

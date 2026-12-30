@@ -16,11 +16,22 @@ static void btc(char *out, size_t cap, uint64_t sat)
              (unsigned long)(sat % 100000000u));
 }
 
+/* Not proved to come back to this wallet: external, or too far an index. */
+static int is_sent(const ds_out *o)
+{
+    return o->kind != DS_OUT_CHANGE && o->kind != DS_OUT_OWN;
+}
+
 static int has_warnings(const ds_psbt_review *r)
 {
     uint32_t k;
     if (r->fee_warning) {
         return 1;
+    }
+    for (k = 0; k < r->n_out; k++) {
+        if (r->out[k].kind == DS_OUT_FAR) {
+            return 1;
+        }
     }
     for (k = 0; k < r->n_in; k++) {
         if (!r->in[k].ours) {
@@ -111,7 +122,7 @@ static void fee_card(const ds_psbt_review *r, uint32_t i, ds_screen *s)
     uint32_t k;
     char amt[24];
     for (k = 0; k < r->n_out; k++) {
-        if (r->out[k].kind == DS_OUT_EXTERNAL) {
+        if (is_sent(&r->out[k])) {
             send += r->out[k].amount;
         } else {
             change += r->out[k].amount;
@@ -128,11 +139,22 @@ static void fee_card(const ds_psbt_review *r, uint32_t i, ds_screen *s)
 
 static void warnings_card(const ds_psbt_review *r, uint32_t i, ds_screen *s)
 {
-    uint32_t k, shown = 0, left = 0;
+    uint32_t k, left = 0;
     int row = 1;
     title(s, "Check", i, ds_review_cards(r));
     if (r->fee_warning) {
         strcpy(s->line[row++], "High fee");
+    }
+    for (k = 0; k < r->n_out; k++) {
+        if (r->out[k].kind != DS_OUT_FAR) {
+            continue;
+        }
+        if (row < 6) {
+            snprintf(s->line[row++], sizeof s->line[0], "Output %u: far change",
+                     (unsigned)(k + 1));
+        } else {
+            left++;
+        }
     }
     for (k = 0; k < r->n_in; k++) {
         if (r->in[k].ours) {
@@ -141,7 +163,6 @@ static void warnings_card(const ds_psbt_review *r, uint32_t i, ds_screen *s)
         if (row < 6) {
             snprintf(s->line[row++], sizeof s->line[row], "Input %u: %s", (unsigned)(k + 1),
                      r->in[k].no_witness ? "no witness" : "not ours");
-            shown++;
         } else {
             left++;
         }
@@ -149,7 +170,6 @@ static void warnings_card(const ds_psbt_review *r, uint32_t i, ds_screen *s)
     if (left > 0) {
         snprintf(s->line[row], sizeof s->line[row], "and %u more", (unsigned)left);
     }
-    (void)shown;
 }
 
 static void confirm_card(const ds_psbt_review *r, uint32_t i, int armed, ds_screen *s)
@@ -158,7 +178,7 @@ static void confirm_card(const ds_psbt_review *r, uint32_t i, int armed, ds_scre
     uint32_t k;
     char amt[24];
     for (k = 0; k < r->n_out; k++) {
-        if (r->out[k].kind == DS_OUT_EXTERNAL) {
+        if (is_sent(&r->out[k])) {
             send += r->out[k].amount;
         }
     }

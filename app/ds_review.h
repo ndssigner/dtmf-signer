@@ -9,7 +9,8 @@
  * would take 5 with the amount at normal height). A script with no address
  * is shown as "Script, N bytes". Then the fee with what is sent, the change
  * and the total; then, only when there are any, the warnings (a high fee,
- * inputs that will not be signed); then the confirmation, with what goes
+ * inputs that will not be signed, "far change": an output with our key at an
+ * index no wallet would look at, whose card says "Send to"); then the confirmation, with what goes
  * out and how to sign. Each card says "k/N" at the top right.
  *
  * In addresses g, j, p, q and y are drawn with a tail below the line, so g

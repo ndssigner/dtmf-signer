@@ -407,6 +407,81 @@
    ]
   },
   {
+   "name": "change 10000 addresses past our lowest input, and 10001",
+   "entropy": "00000000000000000000000000000000",
+   "passphrase": "",
+   "testnet": false,
+   "psbt": "cHNidP8BAPcCAAAAAll/WWSpsN0f6UPkJvCCaQ74HZHgpXg0E7rqvUg5vPWOAAAAAAD9////1OP6DnSqVtVv6qnt8wzOgf8q3FkfkSBjjTPoZaC5Ww8AAAAAAP3///8FYOoAAAAAAAAWABSzYxJi3q/Q+3QVW3G+RvapB8vLpDB1AAAAAAAAFgAU0YRVIIgVuwjNGwZk++BTZi9kyGkgTgAAAAAAABYAFC65kwADE1/tQKJgIuhgxRJGqhQcECcAAAAAAAAWABSj9/gc5JVSG+bcJ9H0ck5vgw0k9ygjAAAAAAAAFgAU8GDIwDKnWpuoTRsM5EGvjZ9m2q4AAAAAAAEAcQIAAAABxrYrWstIf1tF0nbRccTg6VgqRd1s3J9VboG1zyW/4VIAAAAAAP////8CgDgBAAAAAAAWABSjDQl8C5nqOR61jdEcmy5fizmBrAkDAAAAAAAAFgAUq7EqgvxgVGUNqBdCDjifLJEvIiEAAAAAAQEfgDgBAAAAAAAWABSjDQl8C5nqOR61jdEcmy5fizmBrCIGA3g8CWCin+iQYFErEhpgSj+sqWPEwBEghZ41sTmaCFr1GHPF2gpUAACAAAAAgAAAAIAAAAAAIE4AAAABAHECAAAAAc0sowEu0FKfU7i+tL8QlFUPf+PESqV7ilDntjP7aWltAAAAAAD/////AlDDAAAAAAAAFgAUZpnctDm2VfMOIHuzY7W+mK/Flc8JAwAAAAAAABYAFKuxKoL8YFRlDagXQg44nyyRLyIhAAAAAAEBH1DDAAAAAAAAFgAUZpnctDm2VfMOIHuzY7W+mK/Flc8iBgPQ0kO2oxdvog+pXNf7Do4IKbg/wrUgU2M9CIwaS6ke3xhzxdoKVAAAgAAAAIAAAACAAQAAAAMAAAAAACICAzAw9MXSvuxgIOIUdTBQu7Vkdk7WXOBuKPFpxSwijv3aGHPF2gpUAACAAAAAgAAAAIABAAAAEycAAAAiAgLGyNS0wTbZ4ou+9kgXrz3elinldegel82uZ3wbEFKhJxhzxdoKVAAAgAAAAIAAAACAAQAAABQnAAAAIgID3T7qdHdo9T1BD1Fm09U7Na3icORhhpjGPRSQ6yfcadgYc8XaClQAAIAAAACAAAAAgAAAAAATJwAAACICApuzSwKMXEJy8fwBT8YF/bCiTYUJI1ANEFDAYksXQkSPGHPF2gpUAACAAAAAgAAAAIAAAAAAFCcAAAA=",
+   "expect": "sign",
+   "fee": 1000,
+   "fee_warning": false,
+   "outputs": [
+    {
+     "amount": 60000,
+     "address": "bc1qkd33yck74lg0kaq4tdcmu3hk4yruhjayxpe9ug",
+     "kind": "external"
+    },
+    {
+     "amount": 30000,
+     "address": "bc1q6xz92gygzkas3ngmqej0hcznvchkfjrf5x3vfq",
+     "kind": "change"
+    },
+    {
+     "amount": 20000,
+     "address": "bc1q96uexqqrzd076s9zvq3wscx9zfr259quddjyhm",
+     "kind": "far"
+    },
+    {
+     "amount": 10000,
+     "address": "bc1q50mls88yj4fphekuylglgujwd7ps6f8hqcux7q",
+     "kind": "own"
+    },
+    {
+     "amount": 9000,
+     "address": "bc1q7psv3spj5adfh2zdrvxwgsd03k0kdk4wv032dl",
+     "kind": "far"
+    }
+   ],
+   "signatures": [
+    {
+     "pubkey": "03783c0960a29fe89060512b121a604a3faca963c4c01120859e35b1399a085af5",
+     "sig": "3045022100eeb5eb1249068212529eadc23885fc62e8ddd4e57771934813e627d25726f22802206812bd14ce9bb5ea87b4f76c445c4a49d6b268edbef00114d6a44d466e12540701"
+    },
+    {
+     "pubkey": "03d0d243b6a3176fa20fa95cd7fb0e8e0829b83fc2b52053633d088c1a4ba91edf",
+     "sig": "30440220338fc9a5fa579974ba90fcaa3fb641582045baddc2a9531de9f13b01fe8bb2750220678f319359201fc2d10fbd4840d24c1808e4b16c15c2f4b928de8db9e84c169401"
+    }
+   ]
+  },
+  {
+   "name": "change at the last index, and a high fee it does not hide",
+   "entropy": "00000000000000000000000000000000",
+   "passphrase": "",
+   "testnet": false,
+   "psbt": "cHNidP8BAHECAAAAAd1a6Ib9OdzDUGps6U6Y5PvgNvvqGdc8jKW3jSsem6MXAAAAAAD9////AmDqAAAAAAAAFgAUs2MSYt6v0Pt0FVtxvkb2qQfLy6TQMA4AAAAAABYAFIX5qTuP73G3oFlTpAmuJTSdyf9fAAAAAAABAR9AQg8AAAAAABYAFJhEIEhZWdDaI+f+kCvzFYFMx7ZLIgYChK4O++XLNbJANtSNSdPFWoT6dVUr0WL8OipV4pl91FkYc8XaClQAAIAAAACAAAAAgAAAAAAFAAAAAAAiAgIcW/0I7Xipu+h4VaatusYDjrpXIKngBOcJM8tokzJ4ghhzxdoKVAAAgAAAAIAAAACAAQAAAP///38A",
+   "expect": "sign",
+   "fee": 10000,
+   "fee_warning": true,
+   "outputs": [
+    {
+     "amount": 60000,
+     "address": "bc1qkd33yck74lg0kaq4tdcmu3hk4yruhjayxpe9ug",
+     "kind": "external"
+    },
+    {
+     "amount": 930000,
+     "address": "bc1qshu6jwu0aacm0gze2wjqnt39xjwunl6l84vpd4",
+     "kind": "far"
+    }
+   ],
+   "signatures": [
+    {
+     "pubkey": "0284ae0efbe5cb35b24036d48d49d3c55a84fa75552bd162fc3a2a55e2997dd459",
+     "sig": "3045022100a3127faadfa684ffabae7a11bb3301cb8939478d9f227402eaea3b2b461cce6602201587733a0950d8fdfc79a3cd24acddcc668c81b8252429422d843627c8a66e8101"
+    }
+   ]
+  },
+  {
    "name": "fake change: our path, foreign key",
    "entropy": "00000000000000000000000000000000",
    "passphrase": "",

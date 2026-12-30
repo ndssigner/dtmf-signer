@@ -72,7 +72,12 @@ pueden llegar a ellas, y un montaje sin ellas puede usar Bitcoin igualmente.
    firmar una transacción con varias entradas.
 2. El firmador identifica **él mismo el cambio**: una salida es cambio solo
    si su ruta de derivación y su clave son las del propio firmador
-   (`INV-5`).
+   (`INV-5`), y su índice de dirección supera como mucho en `10000` el
+   menor índice de las entradas que firma. Más allá ninguna cartera
+   buscaría: los fondos seguirían siendo del usuario, pero no los vería, y
+   quien hizo la PSBT podría pedir un rescate por el índice. Una salida así
+   NO DEBE presentarse como cambio; se presenta como dinero enviado. Un
+   montaje con pantalla DEBERÍA además avisar de ella.
 3. Calcula la comisión (§6) y presenta un **resumen** —importes, destinos,
    comisión, cuál es el cambio— por una salida de verificación que controla
    él (§5).
@@ -385,7 +390,7 @@ inventadas, nunca fondos reales.**
   semilla están comprobadas con el JavaScript de ur-tones, una
   implementación independiente del núcleo en C
   (`tests/check_fingerprints.mjs`).
-- **Hecho:** `vectors/psbt-v0.json` tiene vectores de PSBT versión 0: `13`
+- **Hecho:** `vectors/psbt-v0.json` tiene vectores de PSBT versión 0: `16`
   que un montaje DEBE firmar, con los importes, las direcciones, el cambio,
   la comisión y las firmas esperados, y `10` que DEBE rechazar, con el error
   esperado. Están generados con embit, una implementación independiente del
@@ -395,8 +400,9 @@ inventadas, nunca fondos reales.**
   PIN; de BIP39 a semilla con passphrase.
 - **PSBT malintencionadas**, que un montaje DEBE rechazar o marcar. Cubiertas
   por `vectors/psbt-v0.json`: un cambio falso (nuestra ruta, la clave de
-  otro), un cambio a otro tipo de dirección (P2SH-P2WPKH), la red
-  equivocada, un sighash distinto de `SIGHASH_ALL`, una comisión
+  otro), un cambio a otro tipo de dirección (P2SH-P2WPKH), un cambio en un
+  índice donde ninguna cartera buscaría (se presenta como enviado, no se
+  rechaza), la red equivocada, un sighash distinto de `SIGHASH_ALL`, una comisión
   desproporcionada (se marca, no se rechaza, por encima del `10%` de las
   salidas externas o de `1000000` sat), una clave duplicada, importes falsos
   con `2` entradas o más y sin `non_witness_utxo` (también un txid o un

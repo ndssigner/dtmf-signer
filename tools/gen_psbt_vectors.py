@@ -166,6 +166,12 @@ def out_own(wallet, chain, i, value):
             "kind": "change" if chain == 1 else "own"}
 
 
+def out_far(wallet, chain, i, value):
+    """Our own key, but more than 10000 addresses past the lowest index among
+    our inputs: no wallet would find it, so it is not change."""
+    return dict(out_own(wallet, chain, i, value), kind="far")
+
+
 def summary_outputs(wallet, outs):
     res = []
     for o in outs:
@@ -378,6 +384,16 @@ def generate():
     vs.append(sign_vector("input claiming our path with a foreign script is not signed", A,
         [In("c1", 60_000, 0, 2, nonwit=True), In("c2", 40_000, 0, 7, who="claimed", nonwit=True)],
         [out_ext(90_000, "p2wpkh"), out_own(A, 1, 3, 9_000)]))
+
+    # the limit is counted from the lowest index among our inputs (3), so an
+    # input at a high index does not raise it
+    vs.append(sign_vector("change 10000 addresses past our lowest input, and 10001", A,
+        [In("d1", 80_000, 0, 20_000, nonwit=True), In("d2", 50_000, 1, 3, nonwit=True)],
+        [out_ext(60_000, "p2wpkh"), out_own(A, 1, 10_003, 30_000), out_far(A, 1, 10_004, 20_000),
+         out_own(A, 0, 10_003, 10_000), out_far(A, 0, 10_004, 9_000)]))
+    vs.append(sign_vector("change at the last index, and a high fee it does not hide", A,
+        [In("d3", 1_000_000, 0, 5)],
+        [out_ext(60_000, "p2wpkh"), out_far(A, 1, H - 1, 930_000)]))
 
     # --- reject ---
     ok_in = lambda lbl: [In(lbl, 100_000)]

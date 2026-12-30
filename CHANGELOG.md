@@ -2,6 +2,19 @@
 
 The firmware is a prototype: do not use it with funds.
 
+## Unreleased
+
+- Security: change at a far address index is no longer shown as change. A
+  malicious wallet could send the change to the user's own key at an index
+  no wallet would look at, up to 2147483647, and the signer said "Change,
+  yours" (the PEX, "change"). Nobody else could spend it, but the user would
+  not see it without knowing the index. Now an output more than 10000
+  addresses past the lowest index among the inputs being signed is shown as
+  "Send to", counted as sent, and named in the warnings ("Output 2: far
+  change"); the PEX says it as money sent, with its address. All builds up
+  to v0.4.0-alpha are affected. It is the same class of problem as the one
+  fixed in SeedSigner 0.8.8.
+
 ## v0.4.0-alpha (2026-11-26)
 
 - A third build: the **Nintendo DS**, air only, with nothing to build (the

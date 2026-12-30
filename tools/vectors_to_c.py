@@ -16,7 +16,8 @@ import json
 import sys
 from pathlib import Path
 
-KINDS = {"external": "DS_OUT_EXTERNAL", "change": "DS_OUT_CHANGE", "own": "DS_OUT_OWN"}
+KINDS = {"external": "DS_OUT_EXTERNAL", "change": "DS_OUT_CHANGE", "own": "DS_OUT_OWN",
+         "far": "DS_OUT_FAR"}
 
 
 def c_string(s):

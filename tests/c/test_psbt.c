@@ -96,6 +96,7 @@ static void expected_summary(const psbt_vector *v, char *out, size_t cap)
         o += (size_t)snprintf(out + o, cap - o, "%s\n",
                               x->kind == DS_OUT_CHANGE ? ", CHANGE"
                               : x->kind == DS_OUT_OWN  ? ", OWN"
+                              : x->kind == DS_OUT_FAR  ? ", NOT CHANGE: address index too far"
                                                        : "");
     }
     btc(v->fee, amt, sizeof amt);
