@@ -55,7 +55,7 @@ class PsbtVectorsShapeTest(unittest.TestCase):
         self.assertTrue(v["outputs"])
         for o in v["outputs"]:
             self.assertTrue(is_int(o["amount"]) and o["amount"] >= 0)
-            self.assertIn(o["kind"], ("external", "change", "own"))
+            self.assertIn(o["kind"], ("external", "change", "own", "far"))
             self.assertEqual(("address" in o) + ("script_hex" in o), 1)
             self.assertEqual(set(o) - {"address", "script_hex"}, {"amount", "kind"})
             if "address" in o:

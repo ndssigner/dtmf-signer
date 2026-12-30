@@ -225,6 +225,53 @@ static void test_review_warnings(void)
     CHECK(strstr(scr.line[1], "not ours") != NULL || strstr(scr.line[2], "not ours") != NULL);
 }
 
+/* Our own key at an address index no wallet would look at is not change: it
+ * is sent, counted as sent, and the warnings say which output it is. */
+static void test_review_far_change(void)
+{
+    uint32_t n;
+
+    analyze("change 10000 addresses past our lowest input, and 10001");
+    n = ds_review_cards(&rv);
+    CHECK_EQ_INT(n, rv.n_out + 3);
+    ds_review_card(&rv, 1, 1, &scr);
+    CHECK(strncmp(scr.line[0], "Change, yours", 13) == 0);
+    ds_review_card(&rv, 2, 1, &scr);
+    CHECK(strncmp(scr.line[0], "Send to", 7) == 0);
+    CHECK_EQ_INT(scr.chip, 0);
+    CHECK_EQ_INT(scr.addr_rows, 3);
+    ds_review_card(&rv, 4, 1, &scr);
+    CHECK(strncmp(scr.line[0], "Send to", 7) == 0);
+    ds_review_card(&rv, rv.n_out, 1, &scr);
+    CHECK_EQ_STR(scr.line[2], "Sending    0.00089000");
+    CHECK_EQ_STR(scr.line[3], "Change     0.00040000");
+    ds_review_card(&rv, n - 2, 1, &scr);
+    CHECK(strncmp(scr.line[0], "Check", 5) == 0);
+    CHECK_EQ_STR(scr.line[1], "Output 3: far change");
+    CHECK_EQ_STR(scr.line[2], "Output 5: far change");
+    CHECK_EQ_STR(scr.line[3], "");
+    ds_review_card(&rv, n - 1, 1, &scr);
+    CHECK_EQ_STR(scr.line[1], "0.00090000 BTC");
+}
+
+/* More warnings than rows: the last row counts the ones left out. */
+static void test_review_warnings_overflow(void)
+{
+    uint32_t k;
+
+    memset(&rv, 0, sizeof rv);
+    rv.fee_warning = 1;
+    rv.n_out = 32;
+    rv.n_in = 32;
+    for (k = 0; k < 32; k++) {
+        rv.out[k].kind = DS_OUT_FAR;
+    }
+    ds_review_card(&rv, rv.n_out + 1, 1, &scr);
+    CHECK_EQ_STR(scr.line[1], "High fee");
+    CHECK_EQ_STR(scr.line[5], "Output 4: far change");
+    CHECK_EQ_STR(scr.line[6], "and 60 more");
+}
+
 /* The drawing: the amount twice as tall, the title's chip inverted, the
  * bar inverted, and in addresses g, j, p, q and y going below the line
  * while 9 stays as it is. */
@@ -256,4 +303,5 @@ static void test_review_draw(void)
 }
 
 TEST_MAIN(test_review_cards, test_review_kinds, test_review_longest_address,
-          test_review_warnings, test_review_draw)
+          test_review_warnings, test_review_far_change,
+          test_review_warnings_overflow, test_review_draw)

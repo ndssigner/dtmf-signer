@@ -526,8 +526,22 @@ static int32_t analyze_input(ds_psbt_cache *c, uint32_t start,
     return DS_OK;
 }
 
+/* The lowest index among our inputs, 0 if there are none. */
+static uint32_t lowest_index(const ds_psbt_review *rv)
+{
+    uint32_t k, low = HARD;
+
+    for (k = 0; k < rv->n_in; k++) {
+        if (rv->in[k].ours && rv->in[k].index < low) {
+            low = rv->in[k].index;
+        }
+    }
+    return low == HARD ? 0 : low;
+}
+
+/* low: the lowest index among our inputs. */
 static int32_t analyze_output(ds_psbt_cache *c, uint32_t start,
-                              const ds_wallet *w, ds_out *o)
+                              const ds_wallet *w, uint32_t low, ds_out *o)
 {
     ds_psbt_entry e;
     uint32_t off;
@@ -554,7 +568,11 @@ static int32_t analyze_output(ds_psbt_cache *c, uint32_t start,
         if (o->full_len != 22 || memcmp(o->script, mine, 22) != 0) {
             return DS_ERR_CHANGE; /* our path, somebody else's script */
         }
-        o->kind = chain == 1 ? DS_OUT_CHANGE : DS_OUT_OWN;
+        if (index > low && index - low > DS_PSBT_INDEX_AHEAD) {
+            o->kind = DS_OUT_FAR;
+        } else {
+            o->kind = chain == 1 ? DS_OUT_CHANGE : DS_OUT_OWN;
+        }
     }
     return r < 0 ? r : DS_OK;
 }
@@ -587,7 +605,7 @@ static int32_t analyze(ds_psbt_cache *c, const ds_wallet *w, ds_psbt_review *rv)
     uint8_t b[5];
     ds_psbt_entry e, tx;
     int has_tx = 0;
-    uint32_t off, end, k;
+    uint32_t off, end, k, low;
     uint64_t total_out = 0, external = 0;
     uint8_t again[32];
     int32_t r;
@@ -640,10 +658,11 @@ static int32_t analyze(ds_psbt_cache *c, const ds_wallet *w, ds_psbt_review *rv)
             return r;
         }
     }
+    low = lowest_index(rv);
     for (k = 0; k < rv->n_out; k++) {
         off = end;
         if ((r = scan_map(c, off, &end)) < 0 ||
-            (r = analyze_output(c, off, w, &rv->out[k])) < 0) {
+            (r = analyze_output(c, off, w, low, &rv->out[k])) < 0) {
             return r;
         }
         total_out += rv->out[k].amount;
@@ -769,6 +788,8 @@ int32_t ds_psbt_summary_text(const ds_psbt_review *r, char *out, size_t cap)
         }
         put(&t, o->kind == DS_OUT_CHANGE ? ", CHANGE\n"
                 : o->kind == DS_OUT_OWN  ? ", OWN\n"
+                : o->kind == DS_OUT_FAR
+                    ? ", NOT CHANGE: address index too far\n"
                                          : "\n");
     }
     put(&t, "FEE: ");

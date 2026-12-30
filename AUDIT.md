@@ -62,7 +62,7 @@ the USB echo (`ds_app_take_echo`), which must carry public data only.
 
 | Path | What it does |
 | :--- | :--- |
-| `core/ds_psbt.c`, `core/ds_tx.c` | PSBT v0 analysis, streamed through a 64-byte window: which inputs are ours, which output is change (our path **and** our key's script), the fee, the input amounts (with two or more inputs, each previous transaction is hashed and checked against its outpoint), sighash, network, limits; the review summary text |
+| `core/ds_psbt.c`, `core/ds_tx.c` | PSBT v0 analysis, streamed through a 64-byte window: which inputs are ours, which output is change (our path **and** our key's script, at an index a wallet would look at), the fee, the input amounts (with two or more inputs, each previous transaction is hashed and checked against its outpoint), sighash, network, limits; the review summary text |
 | `core/ds_sign.c` | The second pass: re-hashes the PSBT and refuses if it is not the one reviewed; signs only our inputs; BIP-143 sighash |
 | `core/ds_session.c`, `core/ds_policy.c` | The state machine (no signature without the review of that very PSBT and a confirmation after it) and the channel policy (what may arrive by air, cable or locally) |
 | `app/ds_app.c` (pager, `armed`, `DS_APP_ARM_MS`) | Confirmation: a long press of OK counts only on the last card, after every card was shown, and only after a short press of any button made at least 300 ms (tick time) after the review was handed to the port, so a hold or tap carried over from before the review never confirms it (under the port contract in `app/ds_app.h`: draw before the next tick, button events within 200 ms of their samples). A signed PSBT that would not fit a QR code is refused before confirmation |

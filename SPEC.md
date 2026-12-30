@@ -69,7 +69,13 @@ cannot reach them, and a build without them can still take part in Bitcoin.
 1. The PSBT is read **in parts**, so that a build with little RAM can sign
    a transaction with several inputs.
 2. The signer works out **the change by itself**: an output is change only
-   if its derivation path and its key are the signer's own (`INV-5`).
+   if its derivation path and its key are the signer's own (`INV-5`), and
+   its address index is at most `10000` past the lowest index among the
+   inputs the signer signs. Further than that no wallet would look: the
+   funds would still be the user's, but lost to view, and whoever made the
+   PSBT could ask a ransom for the index. Such an output MUST NOT be
+   presented as change; it is presented as money sent. A build with a
+   screen SHOULD also warn about it.
 3. It computes the fee (§6), and presents a **summary** — amounts,
    destinations, fee, which output is change — on a verification output it
    controls (§5).
@@ -370,7 +376,7 @@ never real funds.**
   the BIP84 xpub of public test seeds. Its seed fingerprints are checked
   against ur-tones' own JavaScript, an implementation independent of the C
   core (`tests/check_fingerprints.mjs`).
-- **Done:** `vectors/psbt-v0.json` has PSBT version 0 vectors: `13` that a
+- **Done:** `vectors/psbt-v0.json` has PSBT version 0 vectors: `16` that a
   build MUST sign, with the amounts, addresses, change, fee and signatures
   expected, and `10` that it MUST reject, with the error expected. They are
   generated with embit, an implementation independent of the C core
@@ -380,7 +386,8 @@ never real funds.**
   BIP39 to seed with a passphrase.
 - **Malicious PSBTs**, which a build MUST reject or flag. Covered by
   `vectors/psbt-v0.json`: fake change (our path, someone else's key), change
-  to another address type (P2SH-P2WPKH), the wrong network, a sighash other
+  to another address type (P2SH-P2WPKH), change at an index no wallet would
+  look at (presented as sent, not rejected), the wrong network, a sighash other
   than `SIGHASH_ALL`, an out-of-proportion fee (flagged, not rejected, over
   `10%` of the external outputs or `1000000` sat), a duplicate key, false
   amounts with `2` or more inputs and no `non_witness_utxo` (also a wrong
