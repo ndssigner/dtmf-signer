@@ -18,8 +18,9 @@ The firmware is a prototype: do not use it with funds.
 - The website has a simulator of the Nintendo DS build: the same `core/` and
   `app/`, in the browser.
 
-- Not tried on a device: this version was checked with the tests and the
-  builds only.
+- Tried on a Nintendo DS console: the review of a PSBT with change at the
+  last index, by air, says "Send to" and "Output 2: far change". The two
+  Pico firmwares were checked with the tests and the builds only.
 
 ## v0.4.0-alpha (2026-11-26)
 
